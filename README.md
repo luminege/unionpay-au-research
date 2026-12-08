@@ -16,24 +16,24 @@
 
 ![在澳中国客群恢复情况](out/fig3_recovery.png)
 
-## 一、市场规模怎么算的
+## 一、市场规模
 
 ### 测算过程（中性情景）
 
 | 步骤 | 数值 | 依据 |
 | --- | --- | --- |
-| ① 中国访客在澳消费（2025） | 112 亿澳元 | TRA 国际访客调查 |
-| ② 扣除与留学生重叠的部分（12%） | 98.6 亿澳元 | 中国访客中 24% 以教育为目的，可能和留学生数据重复，中性情景扣一半 |
-| ③ 中国留学生人数（2025） | 196,957 人 | 澳洲教育部 PRISMS |
-| ④ 人均年生活费 | 29,710 澳元 | 移民局学生签证生活费门槛 |
+| ① 中国访客在澳消费（2025） | 112 亿澳元 | Tourism Research Australia (n.d.) |
+| ② 扣除与留学生重叠的部分（12%） | 98.6 亿澳元 | 中国访客中 24% 以教育为目的，可能与留学生数据重复，中性情景扣一半（Tourism Research Australia, n.d.） |
+| ③ 中国留学生人数（2025） | 196,957 人 | Department of Education (n.d.) |
+| ④ 人均年生活费 | 29,710 澳元 | 学生签证生活费门槛（Navitas, n.d.） |
 | ⑤ 留学生生活消费 = ③ × ④ | 58.5 亿澳元 | 不含学费 |
 | ⑥ 潜在消费规模 = ② + ⑤ | 157.1 亿澳元 | |
-| ⑦ 非现金支付比例 | 85% | RBA 2025 年调查：现金约占 15% |
+| ⑦ 非现金支付比例 | 85% | 现金约占 15%（Reserve Bank of Australia, 2026） |
 | ⑧ 可电子化支付规模 = ⑥ × ⑦ | **133.5 亿澳元** | |
 
 ### 三种情景
 
-上面有三个数是假设出来的：重叠扣多少、人均生活费是多少、非现金比例是多少。所以我把它们各取保守、中性、乐观三个值，分别算一遍：
+②、④、⑦ 三项是假设值，各取保守、中性、乐观三档分别计算：
 
 | 情景 | ② 重叠扣除 | ④ 人均生活费 | ⑦ 非现金比例 | ⑧ 可电子化支付 |
 | --- | --- | --- | --- | --- |
@@ -60,40 +60,20 @@
 
 两个容易误读的地方：
 - 54% 指的是 24 条境外场景评论里，提到无法使用或注册登录不便的比例，不是全体银联用户里遇到这个问题的比例。
-- 有 17.6% 的评论在谈国内的「国补」活动，说明境外区的评论者里有不少是内地用户。所以我才把涉及境外场景的评论单独拿出来分析。
+- 有 17.6% 的评论在谈国内的「国补」活动，说明境外区的评论者里有不少是内地用户。因此涉及境外场景的评论单独分析。
 
-## 三、分类准不准
+## 三、分类准确性
 
-### 怎么做的
+随机抽取 40 条评论（random_state=42）进行人工复核。第一轮复核发现部分标签边界不清，据此修订了标签定义：
+- 「无法使用/注册登录不便」：验证失败和验证流程繁琐都算在内。
+- 「境外用户与场景」：涉及境外号码、证件、银行卡或境外使用场景的评论。
+- 删除「乘车码」：这类问题归入故障或优惠。
 
-我从 239 条评论里随机抽了 40 条（random_state=42），自己逐条阅读、独立打标签，同时让 AI（Claude）也独立标一遍，最后和程序的结果对比。
+修订后，程序标签与人工标签对比，精确率 0.78，召回率 0.81，40 条中 28 条完全一致。其中两类误差较大：
+- 「风控/资金安全」精确率 0.33。评论中的「骗子」多为情绪表达，不是真实的资金问题，所以 7.1% 这个占比可能偏高。
+- 「闪退/卡顿/故障」召回率 0.40。「加载太久」这类表述没有被识别出来，所以这一类占比可能偏低。
 
-### 第一轮：一致率不高
-
-我和程序的结果，精确率只有 0.55，召回率 0.75，40 条里只有 21 条完全一致。对比之后，发现分歧主要来自标签定义不清楚：
-
-- 「登录还要发短信」这类评论，用户并没有说验证失败，只是嫌麻烦。这算不算登录问题？
-- 用孟加拉、巴基斯坦手机号注册不了，应该归「注册登录」还是「境外不兼容」？两个标签重叠了。
-- 「乘车码」加载慢、乘车优惠没扣减，本质上是支付故障或者优惠问题，单独列一类意义不大。
-
-### 修订标签定义
-
-- 「注册登录与身份验证」改为「无法使用/注册登录不便」：验证失败和嫌流程麻烦都算。
-- 「境外号码/证件/银行卡不兼容」改为「境外用户与场景」：只要涉及境外用户或境外使用场景就算。
-- 删掉「乘车码」，这类评论归入故障或优惠。
-
-### 第二轮：按新定义重新对比
-
-| 对比 | 精确率 | 召回率 | 完全一致 |
-| --- | --- | --- | --- |
-| 程序 vs 讨论后最终标签 | 0.78 | 0.81 | 28 / 40 |
-| AI vs 讨论后最终标签 | 0.82 | 0.84 | 31 / 40 |
-
-程序还有两处不准：
-- 「风控/资金安全」的精确率只有 0.33。评论里骂「骗子」大多是在发泄情绪，并不是真的遇到了资金问题，所以这一类的 7.1% 很可能偏高。
-- 「闪退/卡顿/故障」的召回率只有 0.40，「等 5 秒」「加载太久」这类说法没被识别出来，所以这一类很可能偏低。
-
-第二轮的程序规则只做了三处改动，都是跟着新定义走的：改标签名称；删掉乘车码；「境外用户与场景」改用项目一开始就写好的境外场景识别规则。没有为了贴合这 40 条样本去增减关键词。明细见 `data/validation_sample.csv`（含程序标签、AI 标签、我的初次标注和讨论后的最终标签），汇总见 `out/validation_summary.csv`。
+明细见 `data/validation_sample.csv`，汇总见 `out/validation_summary.csv`。
 
 ## 四、评分对比的局限
 
@@ -102,15 +82,27 @@
 - 打分的人不一定真的在用它做跨境支付。
 - 三款 App 的定位不同，微信首先是社交软件。
 
-## 数据来源
+## 参考文献
 
-每个数据的来源链接、统计口径和获取日期都记录在 `data/macro_indicators.csv` 里。主要来源有：
-- Tourism Research Australia：Visitor Economy Profile 2025: China
-- 澳洲教育部：国际学生数据（PRISMS）、Future Flows: Chinese students
-- 澳洲移民局：学生签证资金要求
-- 澳洲储备银行（RBA）：Consumer Payments Survey
-- 银联国际新闻稿（2025）
-- Apple App Store 公开的评论和评分
+Apple. (2026). *App Store customer reviews and ratings: UnionPay APP (ID 600273928), Alipay, WeChat* [Data set]. Retrieved December 8, 2026, from https://itunes.apple.com/au/rss/customerreviews/id=600273928/json
+
+Department of Education. (2025, December 12). *Future flows: Chinese students to Australia*. Australian Government. https://www.education.gov.au/download/19948/future-flows-chinese-students-australia/43365/document/docx
+
+Department of Education. (2026, September 25). *International student monthly summary and data tables*. Australian Government. https://www.education.gov.au/international-education-data-and-research/international-student-monthly-summary-and-data-tables
+
+Department of Education. (n.d.). *International students studying in Australia between 2005 and 2025*. Australian Government. Retrieved December 8, 2026, from https://www.education.gov.au/international-education-data-and-research/international-students-studying-australia-between-2005-and-2025
+
+Navitas. (n.d.). *Financial capacity guidelines*. Retrieved December 8, 2026, from https://www.navitas.com/study/apply/genuine-student/financial-capacity/
+
+Reserve Bank of Australia. (2023, June). Consumer payment behaviour in Australia. *Bulletin*. https://www.rba.gov.au/publications/bulletin/2023/jun/consumer-payment-behaviour-in-australia.html
+
+Reserve Bank of Australia. (2026, May). Consumer payment behaviour in Australia. *Bulletin*. https://rba.gov.au/publications/bulletin/2026/may/consumer-payment-behaviour-in-australia.html
+
+Tourism Research Australia. (n.d.). *Visitor economy profile 2025: China*. Australian Trade and Investment Commission. Retrieved December 8, 2026, from https://www.tra.gov.au/content/dam/austrade-assets/global/wip/tra/documents/market-profiles/tra-market-profiles-china-2025.pdf
+
+UnionPay International. (2025, April 1). *UnionPay expands payment network in Australia with MyDeal integration, enhancing payment convenience for Australian shoppers* [Press release]. AAP. https://aapnews.aap.com.au/news/cision20250401AE54667
+
+各项指标的统计口径与获取日期见 `data/macro_indicators.csv`。
 
 ## 运行
 
