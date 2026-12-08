@@ -1,0 +1,20 @@
+indicator,period,value,unit,source
+chinese_students_in_australia,2019,260075,persons,Dept of Education - Future Flows: Chinese students to Australia (Dec 2025)
+chinese_students_in_australia,2025,196957,persons,Dept of Education - International students studying in Australia 2005-2025 (PRISMS)
+all_international_students,2025,845933,persons,Dept of Education via The PIE News (Jan-Dec 2025 head count)
+china_share_of_intl_students,2026 YTD Aug,0.23,ratio,Dept of Education - International student monthly summary Aug 2026
+intl_student_expenditure_exports,FY2024-25,53.6,AUD bn,ABS Balance of Payments via Dept of Education / The PIE News
+chinese_visitors,2019,1439000,persons,TRA Visitor Economy Profile 2025: China
+chinese_visitors,2025,1040140,persons,TRA Visitor Economy Profile 2025: China (IVS)
+chinese_visitors_forecast,2030,1450000,persons,TRA Visitor Economy Profile 2025: China
+chinese_visitor_total_spend,2025,11.2,AUD bn,TRA Visitor Economy Profile 2025: China (IVS)
+chinese_visitor_avg_spend,2025,11542,AUD,TRA Visitor Economy Profile 2025: China (IVS)
+chinese_visitor_spend_growth,2025,0.39,ratio,TRA Visitor Economy Profile 2025: China
+chinese_visitor_purpose_holiday,2025,0.41,ratio,TRA Visitor Economy Profile 2025: China
+chinese_visitor_purpose_education,2025,0.24,ratio,TRA Visitor Economy Profile 2025: China
+chinese_visitor_purpose_vfr,2025,0.21,ratio,TRA Visitor Economy Profile 2025: China
+cash_share_of_payments_au,2019,0.27,ratio,RBA Consumer Payments Survey
+cash_share_of_payments_au,2022,0.13,ratio,RBA Consumer Payments Survey
+cash_share_of_payments_au,2025,0.15,ratio,RBA Bulletin May 2026 (2025 CPS)
+unionpay_offline_merchant_acceptance_au,2025,0.95,ratio,UnionPay International press release Apr 2025 (nearly 95%)
+unionpay_atm_acceptance_au,2025,0.99,ratio,UnionPay International press release Apr 2025
