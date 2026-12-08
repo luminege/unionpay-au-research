@@ -1,20 +1,15 @@
-indicator,period,value,unit,source
-chinese_students_in_australia,2019,260075,persons,Dept of Education - Future Flows: Chinese students to Australia (Dec 2025)
-chinese_students_in_australia,2025,196957,persons,Dept of Education - International students studying in Australia 2005-2025 (PRISMS)
-all_international_students,2025,845933,persons,Dept of Education via The PIE News (Jan-Dec 2025 head count)
-china_share_of_intl_students,2026 YTD Aug,0.23,ratio,Dept of Education - International student monthly summary Aug 2026
-intl_student_expenditure_exports,FY2024-25,53.6,AUD bn,ABS Balance of Payments via Dept of Education / The PIE News
-chinese_visitors,2019,1439000,persons,TRA Visitor Economy Profile 2025: China
-chinese_visitors,2025,1040140,persons,TRA Visitor Economy Profile 2025: China (IVS)
-chinese_visitors_forecast,2030,1450000,persons,TRA Visitor Economy Profile 2025: China
-chinese_visitor_total_spend,2025,11.2,AUD bn,TRA Visitor Economy Profile 2025: China (IVS)
-chinese_visitor_avg_spend,2025,11542,AUD,TRA Visitor Economy Profile 2025: China (IVS)
-chinese_visitor_spend_growth,2025,0.39,ratio,TRA Visitor Economy Profile 2025: China
-chinese_visitor_purpose_holiday,2025,0.41,ratio,TRA Visitor Economy Profile 2025: China
-chinese_visitor_purpose_education,2025,0.24,ratio,TRA Visitor Economy Profile 2025: China
-chinese_visitor_purpose_vfr,2025,0.21,ratio,TRA Visitor Economy Profile 2025: China
-cash_share_of_payments_au,2019,0.27,ratio,RBA Consumer Payments Survey
-cash_share_of_payments_au,2022,0.13,ratio,RBA Consumer Payments Survey
-cash_share_of_payments_au,2025,0.15,ratio,RBA Bulletin May 2026 (2025 CPS)
-unionpay_offline_merchant_acceptance_au,2025,0.95,ratio,UnionPay International press release Apr 2025 (nearly 95%)
-unionpay_atm_acceptance_au,2025,0.99,ratio,UnionPay International press release Apr 2025
+indicator,period,value,unit,definition,source,url,accessed
+chinese_students_in_australia,2019,260075,persons,学生签证持有者人数（峰值年）,Dept of Education - Future Flows: Chinese students to Australia,https://www.education.gov.au/download/19948/future-flows-chinese-students-australia/43365/document/docx,2026-12-08
+chinese_students_in_australia,2025,196957,persons,2025 年在读或新入学的学生签证持有者（每人只计一次）,Dept of Education - International students studying in Australia 2005-2025 (PRISMS),https://www.education.gov.au/international-education-data-and-research/international-students-studying-australia-between-2005-and-2025,2026-12-08
+china_share_of_intl_students,2026 YTD Aug,0.23,ratio,中国学生占全部国际学生的比例,Dept of Education - International student monthly summary,https://www.education.gov.au/international-education-data-and-research/international-student-monthly-summary-and-data-tables,2026-12-08
+chinese_visitors,2019,1439000,persons,短期访客（停留 <12 个月）,TRA - Visitor Economy Profile 2025: China,https://www.tra.gov.au/content/dam/austrade-assets/global/wip/tra/documents/market-profiles/tra-market-profiles-china-2025.pdf,2026-12-08
+chinese_visitors,2025,1040140,persons,短期访客（停留 <12 个月；含教育、探亲等各类目的）,TRA - Visitor Economy Profile 2025: China (IVS),https://www.tra.gov.au/content/dam/austrade-assets/global/wip/tra/documents/market-profiles/tra-market-profiles-china-2025.pdf,2026-12-08
+chinese_visitors_forecast,2030,1450000,persons,TRA 预测,TRA - Visitor Economy Profile 2025: China,https://www.tra.gov.au/content/dam/austrade-assets/global/wip/tra/documents/market-profiles/tra-market-profiles-china-2025.pdf,2026-12-08
+chinese_visitor_total_spend,2025,11.2,AUD bn,短期访客在澳全部消费,TRA - Visitor Economy Profile 2025: China (IVS),https://www.tra.gov.au/content/dam/austrade-assets/global/wip/tra/documents/market-profiles/tra-market-profiles-china-2025.pdf,2026-12-08
+chinese_visitor_spend_growth,2025,0.39,ratio,消费同比增速,TRA - Visitor Economy Profile 2025: China,https://www.tra.gov.au/content/dam/austrade-assets/global/wip/tra/documents/market-profiles/tra-market-profiles-china-2025.pdf,2026-12-08
+chinese_visitor_purpose_education,2025,0.24,ratio,来访目的为教育的访客占比（按人数）,TRA - Visitor Economy Profile 2025: China,https://www.tra.gov.au/content/dam/austrade-assets/global/wip/tra/documents/market-profiles/tra-market-profiles-china-2025.pdf,2026-12-08
+student_visa_living_cost,2024-05 起,29710,AUD/year,学生签证主申请人的生活费资金门槛（最低要求，不等于实际支出）,Dept of Home Affairs（经 Navitas 转引）,https://www.navitas.com/study/apply/genuine-student/financial-capacity/,2026-12-08
+cash_share_of_payments_au,2022,0.13,ratio,现金占全部消费者支付笔数的比例（全国口径）,RBA Bulletin June 2023 (2022 CPS),https://www.rba.gov.au/publications/bulletin/2023/jun/consumer-payment-behaviour-in-australia.html,2026-12-08
+cash_share_of_payments_au,2025,0.15,ratio,现金占全部消费者支付笔数的比例（全国口径）,RBA Bulletin May 2026 (2025 CPS),https://rba.gov.au/publications/bulletin/2026/may/consumer-payment-behaviour-in-australia.html,2026-12-08
+unionpay_offline_merchant_acceptance_au,2025,0.95,ratio,银联自述：近 95% 线下商户受理,UnionPay International 新闻稿 (2025-04),https://aapnews.aap.com.au/news/cision20250401AE54667,2026-12-08
+unionpay_atm_acceptance_au,2025,0.99,ratio,银联自述：99% ATM 受理,UnionPay International 新闻稿 (2025-04),https://aapnews.aap.com.au/news/cision20250401AE54667,2026-12-08
