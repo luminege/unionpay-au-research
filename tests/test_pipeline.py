@@ -10,12 +10,12 @@ import sizing  # noqa: E402
 
 # ---------- 分类规则 ----------
 def test_login_tag():
-    assert "注册登录与身份验证" in tag_text("登陆还要发短信？")
+    assert "无法使用/注册登录不便" in tag_text("登陆还要发短信？")
 
 
 def test_overseas_number_tags():
     tags = tag_text("Can't register using a bangladesh number")
-    assert "境外号码/证件/银行卡不兼容" in tags and "注册登录与身份验证" in tags
+    assert "境外用户与场景" in tags and "无法使用/注册登录不便" in tags
 
 
 def test_pure_emotion_has_no_tag():
@@ -29,6 +29,10 @@ def test_download_is_not_load_failure():
 
 def test_non_string_is_safe():
     assert tag_text(None) == [] and is_overseas(None) is False
+
+
+def test_transit_tag_removed():
+    assert "乘车码" not in tag_text("乘车码加载不出来")
 
 
 def test_overseas_scene():
