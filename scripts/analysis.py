@@ -4,11 +4,15 @@
 工具：Python + SQLite(SQL) + Matplotlib
 运行：python analysis.py   （在 scripts 目录下）
 """
-import sqlite3, re
+import sqlite3, sys
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tagging import tag_text, is_overseas
+import sizing
 
 BASE = Path(__file__).resolve().parent.parent
 DATA, OUT = BASE / "data", BASE / "out"
@@ -23,36 +27,29 @@ plt.rcParams["axes.unicode_minus"] = False
 BLUE, GREY, RED = "#1f4e9c", "#b8c2d1", "#c8102e"
 
 # ---------- 1. 读数据 & 打标签 ----------
-rev = pd.read_csv(DATA / "app_reviews_2022_2026.tsv", sep="\t", dtype=str)
+def load(name, **kw):
+    path = DATA / name
+    if not path.exists():
+        raise SystemExit(f"缺少数据文件：{path}")
+    return pd.read_csv(path, **kw)
+
+rev = load("app_reviews_2022_2026.tsv", sep="\t", dtype=str)
+required = {"store", "date", "rating", "title", "content"}
+if missing := required - set(rev.columns):
+    raise SystemExit(f"评论数据缺少字段：{missing}")
+rev["rating"] = pd.to_numeric(rev["rating"], errors="coerce")
+rev = rev.dropna(subset=["rating", "date"]).reset_index(drop=True)
 rev["rating"] = rev["rating"].astype(int)
 rev["year"] = rev["date"].str[:4].astype(int)
-rev["text"] = (rev["title"].fillna("") + " " + rev["content"].fillna("")).str.lower()
-
-# 关键词规则（多标签）：一条评论可以属于多个痛点
-RULES = {
-    "注册登录与身份验证": r"短信|验证码|sms|注册|註冊|register|sign up|登录|登陆|登入|sign in|人脸|面部|臉部|face|识别|識別|实名|實名|认证|verification|验证|驗證|密码|password|log in",
-    "境外号码/证件/银行卡不兼容": r"international|country code|美国手机号|bangladesh|pakistan|malaysian|台胞证|身份證|香港.{0,4}卡|香港嘅銀行卡|境外|海外|overseas|oversea|foreigner|canada|in usa|國際|국 발행|한국 발행|인증문자|內地身份|国际版|local number",
-    "优惠/补贴体验落差": r"国补|國補|补贴|補貼|优惠|優惠|券|卷|红包|discount|折扣|積點|积点|u計劃",
-    "闪退/卡顿/故障": r"闪退|閃退|卡顿|卡半天|白屏|黑屏|加载|加載|\bload|崩潰|崩溃|bug|错误|錯誤|error|403|异常|異常|跳转|跳轉|不能用|用不了|用唔到|fails|crash|nothing works|反应|反應",
-    "乘车码": r"乘车码|乘車|地铁|港鐵|巴士|transit|transport|深圳通|交通碼",
-    "广告与打扰": r"广告|廣告|ads|弹窗|彈窗|签到|簽到|诱导|誘導|悬浮",
-    "风控/资金安全": r"风控|風控|冻结|凍結|盗刷|到账|scam|骗|騙|限額|退款|危险|危險|扣款|多付|fraud|lost",
-    "客服": r"客服|customer service",
-}
-tags = []
-for i, r in rev.iterrows():
-    for tag, pat in RULES.items():
-        if re.search(pat, r["text"]):
-            tags.append((i, tag))
-tag_df = pd.DataFrame(tags, columns=["review_id", "tag"])
+rev["text"] = rev["title"].fillna("") + " " + rev["content"].fillna("")
 rev["review_id"] = rev.index
 
-# 明确提到"境外使用场景"的评论（出境旅行、境外号码/卡、海外常住）
-OVERSEAS = r"international|country code|美国手机号|bangladesh|pakistan|malaysian|境外|海外|overseas|oversea|foreigner|canada|in usa|泰国|赴日|在外常住|韩国|韓國|한국|香港.{0,4}卡|香港嘅銀行卡|台胞证|內地身份|tourcard|in mainland china|outside of mainland|local number|國際"
-rev["overseas_scene"] = rev["text"].str.contains(OVERSEAS).astype(int)
+tag_df = pd.DataFrame([(i, t) for i, txt in rev["text"].items() for t in tag_text(txt)],
+                      columns=["review_id", "tag"])
+rev["overseas_scene"] = rev["text"].map(is_overseas).astype(int)
 
-ratings = pd.read_csv(DATA / "app_ratings_by_store.csv")
-macro = pd.read_csv(DATA / "macro_indicators.csv")
+ratings = load("app_ratings_by_store.csv")
+
 
 # ---------- 2. 放进 SQLite，用 SQL 分析 ----------
 con = sqlite3.connect(":memory:")
@@ -118,36 +115,13 @@ SELECT app, SUM(rating_count) AS total_ratings,
 FROM app_ratings GROUP BY app ORDER BY weighted_avg;
 """)
 
-# ---------- 3. 市场规模测算（情景法） ----------
-m = macro.set_index(["indicator", "period"])["value"]
-students_2025 = m[("chinese_students_in_australia", "2025")]
-students_2019 = m[("chinese_students_in_australia", "2019")]
-visitors_2025 = m[("chinese_visitors", "2025")]
-visitors_2019 = m[("chinese_visitors", "2019")]
-visitor_spend_bn = m[("chinese_visitor_total_spend", "2025")]
-living_cost = 29710          # 澳洲移民局学生签证生活费门槛（AUD/年，2024.5起）
-cash_share = m[("cash_share_of_payments_au", "2025")]
-
-student_living_bn = students_2025 * living_cost / 1e9
-# 注意：TRA 的访客口径(<12个月)含部分短期教育访客，与长期留学生可能有少量重叠 -> 视为上限
-total_bn = visitor_spend_bn + student_living_bn
-electronic_bn = total_bn * (1 - cash_share)
-scen = pd.DataFrame({
-    "情景": ["保守", "中性", "乐观"],
-    "银联渠道份额假设": [0.10, 0.20, 0.30],
-})
-scen["对应年交易规模(亿澳元)"] = (electronic_bn * scen["银联渠道份额假设"] * 10).round(1)
-results["sizing_inputs"] = pd.DataFrame({
-    "项目": ["中国访客消费(TRA, 2025)", "中国留学生人数(2025)", "人均生活费(移民局门槛)", "留学生生活消费(测算)",
-             "合计华人消费池(上限)", "澳洲非现金支付占比(1-现金15%)", "可电子化支付规模"],
-    "数值": [f"{visitor_spend_bn:.1f} 十亿澳元", f"{students_2025:,.0f} 人", f"{living_cost:,} 澳元/年",
-             f"{student_living_bn:.1f} 十亿澳元", f"{total_bn:.1f} 十亿澳元", f"{1-cash_share:.0%}", f"{electronic_bn:.1f} 十亿澳元"],
-})
-results["sizing_scenarios"] = scen
-results["recovery"] = pd.DataFrame({
-    "群体": ["中国留学生", "中国访客"],
-    "2019": [students_2019, visitors_2019], "2025": [students_2025, visitors_2025],
-})
+# ---------- 3. 潜在消费规模（指示性估算，情景法） ----------
+results["sizing_scenarios"] = pd.DataFrame([sizing.estimate(sc) for sc in sizing.SCENARIOS])
+results["sizing_sensitivity"] = pd.DataFrame(sizing.sensitivity())
+base_e = results["sizing_scenarios"].loc[1, "可电子化支付(亿澳元)"] * 1e8
+results["channel_capture_base"] = pd.DataFrame(sizing.channel_capture(base_e / 1e8))
+results["recovery"] = pd.DataFrame({"群体": ["中国留学生", "中国访客"],
+                                    "2019": [260075, 1439000], "2025": [196957, 1040140]})
 results["recovery"]["恢复率"] = (results["recovery"]["2025"] / results["recovery"]["2019"]).map("{:.0%}".format)
 
 # ---------- 4. 输出表格 ----------
@@ -175,12 +149,12 @@ save(fig, "fig1_pain_points.png")
 d = results["q5_competitor"]
 fig, ax = plt.subplots(figsize=(7, 3.6))
 x = range(len(d)); w = 0.27
-ax.bar([i - w for i in x], d["unionpay"], w, label="银联(云闪付)", color=RED)
+ax.bar([i - w for i in x], d["unionpay"], w, label="银联App（中国区名为云闪付）", color=RED)
 ax.bar(list(x), d["alipay"], w, label="支付宝", color=GREY)
 ax.bar([i + w for i in x], d["wechat"], w, label="微信", color=BLUE)
-ax.set_xticks(list(x)); ax.set_xticklabels(d["store"].str.upper())
+ax.set_xticks(list(x)); ax.set_xticklabels([f"{st.upper()}\n银联 n={n}" for st, n in zip(d["store"], d["unionpay_n"])], fontsize=8)
 ax.set_ylim(0, 5); ax.set_ylabel("App Store 平均评分")
-ax.set_title("同一App在各境外App Store区的评分对比", fontsize=11); ax.legend(frameon=False, ncol=3, fontsize=9)
+ax.set_title("各境外App Store区评分对比（n=银联App评分人数，样本量差异大，仅作方向参考）", fontsize=10); ax.legend(frameon=False, ncol=3, fontsize=9)
 ax.spines[["top", "right"]].set_visible(False)
 save(fig, "fig2_competitor_ratings.png")
 
