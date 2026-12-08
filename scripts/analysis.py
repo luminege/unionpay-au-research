@@ -93,7 +93,7 @@ results["q3b_overseas_count"] = q("SELECT SUM(overseas_scene) AS overseas_review
 results["q4_trend"] = q("""
 SELECT r.year,
        COUNT(DISTINCT r.review_id) AS total,
-       ROUND(100.0 * COUNT(DISTINCT CASE WHEN t.tag = '注册登录与身份验证' THEN r.review_id END) / COUNT(DISTINCT r.review_id), 1) AS pct_login,
+       ROUND(100.0 * COUNT(DISTINCT CASE WHEN t.tag = '无法使用/注册登录不便' THEN r.review_id END) / COUNT(DISTINCT r.review_id), 1) AS pct_login,
        ROUND(100.0 * COUNT(DISTINCT CASE WHEN t.tag = '优惠/补贴体验落差' THEN r.review_id END) / COUNT(DISTINCT r.review_id), 1) AS pct_subsidy
 FROM reviews r LEFT JOIN review_tags t ON r.review_id = t.review_id
 GROUP BY r.year ORDER BY r.year;
@@ -138,7 +138,7 @@ def save(fig, name):
 # 图1 痛点排行
 d = results["q2_pain_points"].sort_values("pct_of_all")
 fig, ax = plt.subplots(figsize=(7, 3.8))
-colors = [RED if t in ("注册登录与身份验证", "境外号码/证件/银行卡不兼容") else GREY for t in d["tag"]]
+colors = [RED if t in ("无法使用/注册登录不便", "境外用户与场景") else GREY for t in d["tag"]]
 ax.barh(d["tag"], d["pct_of_all"], color=colors)
 for y, v in enumerate(d["pct_of_all"]): ax.text(v + 0.5, y, f"{v}%", va="center", fontsize=9)
 ax.set_xlabel("提及该痛点的评论占比（%，可多选）"); ax.set_title(f"银联App境外区评论痛点分布（n={len(rev)}，2022–2026）", fontsize=11)
@@ -173,7 +173,7 @@ save(fig, "fig3_recovery.png")
 # 图4 趋势
 d = results["q4_trend"]
 fig, ax = plt.subplots(figsize=(6.5, 3.4))
-ax.plot(d["year"], d["pct_login"], marker="o", color=RED, label="注册登录与身份验证")
+ax.plot(d["year"], d["pct_login"], marker="o", color=RED, label="无法使用/注册登录不便")
 ax.plot(d["year"], d["pct_subsidy"], marker="o", color=BLUE, label="优惠/补贴体验落差")
 ax.set_ylabel("占当年评论比例（%）"); ax.set_xticks(d["year"])
 ax.set_title("两大痛点占比的年度变化", fontsize=11); ax.legend(frameon=False, fontsize=9)

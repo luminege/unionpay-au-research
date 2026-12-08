@@ -34,11 +34,28 @@ def evaluate(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     return pd.DataFrame(rows), summary
 
 
+def compare(df, pred, truth):
+    return evaluate(pd.DataFrame({"program_tags": df[pred], "manual_tags": df[truth]}))
+
+
 if __name__ == "__main__":
+    from tagging import tag_text
     path = BASE / "data" / "validation_sample.csv"
     if not path.exists():
         raise SystemExit(f"找不到复核样本：{path}")
-    per_tag, summary = evaluate(pd.read_csv(path))
-    print(per_tag.to_string(index=False))
-    print(summary)
-    per_tag.to_csv(BASE / "out" / "validation_result.csv", index=False, encoding="utf-8-sig")
+    df = pd.read_csv(path)
+    # 用当前规则重新给样本打程序标签
+    df["program_tags"] = [" | ".join(tag_text(f"{a} {b}")) for a, b in zip(df["title"], df["content"])]
+    df.to_csv(path, index=False, encoding="utf-8-sig")
+    rows = []
+    for pred, truth, label in [("program_tags", "final_tags", "程序 vs 讨论后最终标签"),
+                               ("claude_tags", "final_tags", "AI 第二标注者 vs 讨论后最终标签"),
+                               ("claude_tags", "author_tags_initial", "AI vs 作者初次标注（讨论前）")]:
+        per_tag, summary = compare(df, pred, truth)
+        rows.append({"对比": label, **summary})
+        if pred == "program_tags":
+            per_tag.to_csv(BASE / "out" / "validation_result.csv", index=False, encoding="utf-8-sig")
+            print(per_tag.to_string(index=False))
+    out = pd.DataFrame(rows)
+    print(out.to_string(index=False))
+    out.to_csv(BASE / "out" / "validation_summary.csv", index=False, encoding="utf-8-sig")
